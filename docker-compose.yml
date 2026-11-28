@@ -1,0 +1,13 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: orders-search-mongodb
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: liverpool
+    volumes:
+      - mongodb-data:/data/db
+
+volumes:
+  mongodb-data:
