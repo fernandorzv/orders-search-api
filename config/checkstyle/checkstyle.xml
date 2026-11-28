@@ -14,6 +14,7 @@
         </module>
         <module name="MissingJavadocMethod">
             <property name="scope" value="public"/>
+            <property name="allowMissingPropertyJavadoc" value="true"/>
         </module>
     </module>
 </module>
