@@ -12,7 +12,7 @@ import com.liverpool.customers.domain.model.Customer;
  * Persistencia de clientes en MongoDB.
  */
 @Repository
-public final class CustomerRepositoryAdapter implements CustomerRepositoryPort {
+public class CustomerRepositoryAdapter implements CustomerRepositoryPort {
 
     private final MongoTemplate mongoTemplate;
 
