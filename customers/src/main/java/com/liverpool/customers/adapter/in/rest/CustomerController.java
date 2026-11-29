@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import com.liverpool.customers.application.port.in.CustomerUseCase;
 import com.liverpool.customers.domain.model.Customer;
@@ -35,6 +38,22 @@ public class CustomerController {
             @Valid @RequestBody CustomerRequest request) {
 
         Customer customer = customerUseCase.create(request.toDomain());
+        return CustomerResponse.from(customer);
+    }
+
+    /** Consulta un cliente. */
+    @GetMapping("/{userId}")
+    public CustomerResponse getByUserId(@PathVariable String userId) {
+        return CustomerResponse.from(customerUseCase.getByUserId(userId));
+    }
+
+    /** Actualiza un cliente y sus pedidos. */
+    @PutMapping("/{userId}")
+    public CustomerResponse update(
+            @PathVariable String userId,
+            @Valid @RequestBody CustomerUpdateRequest request) {
+
+        Customer customer = customerUseCase.update(request.toDomain(userId));
         return CustomerResponse.from(customer);
     }
 
@@ -71,4 +90,18 @@ public class CustomerController {
                     customer.orders());
         }
     }
+
+    /** Datos para actualizar un cliente. */
+    public record CustomerUpdateRequest(
+            @NotBlank String nombre,
+            @NotBlank String apellidoPaterno,
+            @NotBlank String apellidoMaterno,
+            @NotBlank @Email String correo) {
+
+        Customer toDomain(String userId) {
+            return new Customer(userId, nombre, apellidoPaterno,
+                    apellidoMaterno, correo, List.of());
+        }
+    }
+
 }
