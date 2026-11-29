@@ -7,3 +7,6 @@ spring:
   data:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/liverpool}
+external:
+  mockapi:
+    base-url: https://6994a4eab081bc23e9c0f61e.mockapi.io
