@@ -15,4 +15,7 @@ public interface CustomerUseCase {
 
     /** Actualiza los datos de un cliente y refresca sus pedidos. */
     Customer update(Customer customer);
+
+    /** Elimina un cliente. */
+    void delete(String userId);
 }

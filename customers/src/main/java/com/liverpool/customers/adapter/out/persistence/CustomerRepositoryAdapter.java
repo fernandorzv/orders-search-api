@@ -8,6 +8,9 @@ import org.springframework.stereotype.Repository;
 import com.liverpool.customers.application.port.out.CustomerRepositoryPort;
 import com.liverpool.customers.domain.model.Customer;
 
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+
 /**
  * Persistencia de clientes en MongoDB.
  */
@@ -41,4 +44,13 @@ public class CustomerRepositoryAdapter implements CustomerRepositoryPort {
 
         return Optional.of(entity.toDomain());
     }
+
+    /** Elimina un cliente de MongoDB. */
+    @Override
+    public boolean deleteByUserId(String userId) {
+        Query query = Query.query(Criteria.where("userId").is(userId));
+        return mongoTemplate.remove(query, CustomerEntity.class)
+                .getDeletedCount() > 0;
+    }
+
 }

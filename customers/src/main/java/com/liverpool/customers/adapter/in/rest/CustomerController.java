@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 import com.liverpool.customers.application.port.in.CustomerUseCase;
 import com.liverpool.customers.domain.model.Customer;
@@ -102,6 +103,13 @@ public class CustomerController {
             return new Customer(userId, nombre, apellidoPaterno,
                     apellidoMaterno, correo, List.of());
         }
+    }
+
+    /** Elimina un cliente. */
+    @DeleteMapping("/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable String userId) {
+        customerUseCase.delete(userId);
     }
 
 }

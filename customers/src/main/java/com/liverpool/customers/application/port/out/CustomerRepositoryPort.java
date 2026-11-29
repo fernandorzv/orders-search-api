@@ -14,4 +14,7 @@ public interface CustomerRepositoryPort {
 
     /** Busca un cliente por su userId. */
     Optional<Customer> findByUserId(String userId);
+
+    /** Elimina un cliente por su userId. */
+    boolean deleteByUserId(String userId);
 }

@@ -63,4 +63,13 @@ public final class CustomerService implements CustomerUseCase {
 
         return repository.save(customer.withOrders(orders));
     }
+
+    /** Elimina un cliente existente. */
+    @Override
+    public void delete(String userId) {
+        if (!repository.deleteByUserId(userId)) {
+            throw new ApplicationException.NotFound(
+                    "Cliente no encontrado: " + userId);
+        }
+    }
 }
