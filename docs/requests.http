@@ -1,0 +1,194 @@
+@customers = http://localhost:8081/api/v1/clientes
+@orders = http://localhost:8083/api/v1/pedidos
+
+########## CUSTOMERS: crear un cliente por cada userId de MockAPI ##########
+
+### 1. Crear cliente con 3 pedidos (201, orders: 3010091676, 30100916760987, 632005897)
+POST {{customers}}
+Content-Type: application/json
+
+{
+  "userId": "75c97531-abf5-4524-8107-90aa48d08efc",
+  "nombre": "Ana",
+  "apellidoPaterno": "López",
+  "apellidoMaterno": "Ruiz",
+  "correo": "ana@example.com"
+}
+
+### 2. Crear cliente con 1 pedido (201, orders: 20251216366900020031)
+POST {{customers}}
+Content-Type: application/json
+
+{
+  "userId": "aa2ae8bf-6b32-45dc-bb69-14e899bd8fed",
+  "nombre": "Luis",
+  "apellidoPaterno": "Mora",
+  "apellidoMaterno": "Díaz",
+  "correo": "luis@example.com"
+}
+
+### 3. Crear cliente (201, orders: 20251208711700070401)
+POST {{customers}}
+Content-Type: application/json
+
+{
+  "userId": "b446eb39-84fc-46e2-923b-91771d806c38",
+  "nombre": "Marta",
+  "apellidoPaterno": "Soto",
+  "apellidoMaterno": "Vega",
+  "correo": "marta@example.com"
+}
+
+### 4. Crear cliente (201, orders: 20251208711600070401)
+POST {{customers}}
+Content-Type: application/json
+
+{
+  "userId": "93a5c099-3bbe-4718-8a0a-2e1bae0e08c8",
+  "nombre": "Pedro",
+  "apellidoPaterno": "Rojas",
+  "apellidoMaterno": "Luna",
+  "correo": "pedro@example.com"
+}
+
+### 5. Crear cliente (201, orders: 4550129455)
+POST {{customers}}
+Content-Type: application/json
+
+{
+  "userId": "f6ec8262-7017-4532-a382-70c86e7844fc",
+  "nombre": "Sofía",
+  "apellidoPaterno": "Cruz",
+  "apellidoMaterno": "Paz",
+  "correo": "sofia@example.com"
+}
+
+### 6. Crear cliente cuyo userId no es UUID (201, orders: 301009163489)
+POST {{customers}}
+Content-Type: application/json
+
+{
+  "userId": "12665a1b2c3d4e5f6a7b8c9d0e",
+  "nombre": "Diego",
+  "apellidoPaterno": "Ibarra",
+  "apellidoMaterno": "Nava",
+  "correo": "diego@example.com"
+}
+
+### 7. Crear cliente sin pedidos en MockAPI (201, orders: [])
+POST {{customers}}
+Content-Type: application/json
+
+{
+  "userId": "cliente-sin-pedidos",
+  "nombre": "Carla",
+  "apellidoPaterno": "Vidal",
+  "apellidoMaterno": "Rey",
+  "correo": "carla@example.com"
+}
+
+########## CUSTOMERS: errores ##########
+
+### 8. Cliente duplicado (409)
+POST {{customers}}
+Content-Type: application/json
+
+{
+  "userId": "75c97531-abf5-4524-8107-90aa48d08efc",
+  "nombre": "Ana",
+  "apellidoPaterno": "López",
+  "apellidoMaterno": "Ruiz",
+  "correo": "ana@example.com"
+}
+
+### 9. Datos inválidos: correo mal escrito y nombre vacío (400)
+POST {{customers}}
+Content-Type: application/json
+
+{
+  "userId": "usuario-invalido",
+  "nombre": "",
+  "apellidoPaterno": "Prueba",
+  "apellidoMaterno": "Prueba",
+  "correo": "no-es-un-correo"
+}
+
+### 10. Cliente inexistente (404)
+GET {{customers}}/no-existe
+
+########## CUSTOMERS: consultar, actualizar y eliminar ##########
+
+### 11. Consultar cliente (200)
+GET {{customers}}/75c97531-abf5-4524-8107-90aa48d08efc
+
+### 12. Actualizar cliente (200, orders se refresca)
+PUT {{customers}}/75c97531-abf5-4524-8107-90aa48d08efc
+Content-Type: application/json
+
+{
+  "nombre": "Ana María",
+  "apellidoPaterno": "López",
+  "apellidoMaterno": "Ruiz",
+  "correo": "ana.maria@example.com"
+}
+
+### 13. Eliminar cliente (204)
+DELETE {{customers}}/cliente-sin-pedidos
+
+### 14. Consultar el cliente eliminado (404)
+GET {{customers}}/cliente-sin-pedidos
+
+########## ORDERS: búsqueda flexible ##########
+
+### 15. Producto sin acentos ni apóstrofe (200: 3010091676 y 20251208711700070401)
+GET {{orders}}/busqueda?q=levis
+
+### 16. Sin acento (200: 3010091676)
+GET {{orders}}/busqueda?q=pantalon
+
+### 17. Error de ortografía (200: 301009163489)
+GET {{orders}}/busqueda?q=celular
+
+### 18. Mayúsculas (200: 20251216366900020031)
+GET {{orders}}/busqueda?q=XBOX
+
+### 19. Otro producto (200: 20251208711600070401)
+GET {{orders}}/busqueda?q=laptop
+
+### 20. Tienda con espacios dobles (200: 3010091676 y 30100916760987)
+GET {{orders}}/busqueda?q=santa%20fe
+
+### 21. Fecha de estatus (200: 3010091676, 30100916760987 y 301009163489)
+GET {{orders}}/busqueda?q=2025-12-06
+
+### 22. Tienda (200: 632005897 y 301009163489)
+GET {{orders}}/busqueda?q=monterrey
+
+### 23. Prefijo de orderRef (200: 3010091676, 30100916760987 y 301009163489)
+GET {{orders}}/busqueda?q=3010091
+
+### 24. Sin coincidencias (200, lista vacía)
+GET {{orders}}/busqueda?q=zzzz
+
+### 25. Texto vacío (200, lista vacía)
+GET {{orders}}/busqueda?q=
+
+########## LIMPIEZA: para repetir la demo desde cero ##########
+
+### Eliminar los clientes de prueba (204 cada uno)
+DELETE {{customers}}/75c97531-abf5-4524-8107-90aa48d08efc
+
+###
+DELETE {{customers}}/aa2ae8bf-6b32-45dc-bb69-14e899bd8fed
+
+###
+DELETE {{customers}}/b446eb39-84fc-46e2-923b-91771d806c38
+
+###
+DELETE {{customers}}/93a5c099-3bbe-4718-8a0a-2e1bae0e08c8
+
+###
+DELETE {{customers}}/f6ec8262-7017-4532-a382-70c86e7844fc
+
+###
+DELETE {{customers}}/12665a1b2c3d4e5f6a7b8c9d0e
