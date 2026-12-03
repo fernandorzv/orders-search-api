@@ -45,19 +45,19 @@ public class CustomerController {
     @Operation(summary = "Crear cliente",
             description = "Registra un cliente y llena sus pedidos desde el servicio externo.")
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Cliente creado.",
-                    content = @Content(schema = @Schema(implementation = CustomerResponse.class))),
+            @ApiResponse(responseCode = "200", description = "Exitoso",
+                    content = @Content(schema = @Schema(implementation = CustomerCreatedResponse.class))),
             @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos."),
             @ApiResponse(responseCode = "409", description = "El cliente ya existe."),
             @ApiResponse(responseCode = "503", description = "Servicio externo no disponible.")
     })
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public CustomerResponse create(
+    @ResponseStatus(HttpStatus.OK)
+    public CustomerCreatedResponse create(
             @Valid @RequestBody CustomerRequest request) {
 
-        Customer customer = customerUseCase.create(request.toDomain());
-        return CustomerResponse.from(customer);
+        customerUseCase.create(request.toDomain());
+        return new CustomerCreatedResponse("Exitoso");
     }
 
     /** Consulta un cliente. */
@@ -132,6 +132,13 @@ public class CustomerController {
             return new Customer(userId, nombre, apellidoPaterno,
                     apellidoMaterno, correo, List.of());
         }
+    }
+
+    /** Confirmación de creación de un cliente. */
+    @Schema(description = "Mensaje de confirmación al crear un cliente.")
+    public record CustomerCreatedResponse(
+            @Schema(description = "Resultado de la operación.", example = "Exitoso")
+            String mensaje) {
     }
 
     /** Datos de salida del cliente. */
